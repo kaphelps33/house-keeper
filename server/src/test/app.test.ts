@@ -1,4 +1,4 @@
-import { it, beforeAll, beforeEach, afterEach, afterAll } from "vitest";
+import { it, beforeAll, beforeEach, afterEach, afterAll, expect } from "vitest";
 import request from "supertest";
 import { app } from "../app";
 import type Database from "better-sqlite3";

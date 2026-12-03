@@ -1,12 +1,13 @@
 import database from "../db/db";
 
-interface UserModel {
-  id: number;
+export interface UserModel {
+  user_id: number;
   name: string;
   username: string;
   password_hash: string;
   date_created: string;
   refreshToken: string;
+  home_id: number;
 }
 
 /**
@@ -18,10 +19,15 @@ const User = {
    * @param userId id as a string to search for
    * @returns a User object of the found user or null if no user was found
    */
-  getById(userId: string) {
-    return database
-      .prepare("SELECT * FROM User WHERE id = ?")
+  getById(userId: number) {
+    const result = database
+      .prepare("SELECT * FROM User WHERE user_id = ?;")
       .get(userId) as UserModel | null;
+    if (result === null) {
+      throw new Error(`user with id ${userId} does not exist!`);
+    } else {
+      return result;
+    }
   },
   /**
    * Searches the database for a use by a username
@@ -30,7 +36,7 @@ const User = {
    */
   getByUsername(username: string) {
     return database
-      .prepare("SELECT * FROM User WHERE username = ?")
+      .prepare("SELECT * FROM User WHERE username = ?;")
       .get(username.toLowerCase()) as UserModel | null;
   },
   /**
@@ -69,8 +75,27 @@ const User = {
 
   updateUserRefreshToken(refreshToken: string, userId: number) {
     database
-      .prepare("UPDATE User SET refresh_token = ? WHERE user_id = ?")
+      .prepare("UPDATE User SET refresh_token = ? WHERE user_id = ?;")
       .run(refreshToken, userId);
+  },
+
+  /**
+   * Get a home that is associated with a given user.
+   * @param userId the id of the user to get the home_id from
+   * @returns the home_id of the respective user as a number
+   */
+  getUserHomeById(userId: number) {
+    return User.getById(userId).home_id;
+  },
+  /**
+   * Adds a new home to an existing user.
+   * @param homeId home id to associate with new user
+   * @param userId user id to add new home to
+   */
+  addHome(homeId: number, userId: number) {
+    database
+      .prepare("UPDATE User SET home_id = ? WHERE user_id = ?;")
+      .run(homeId, userId);
   }
 };
 

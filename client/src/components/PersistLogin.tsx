@@ -28,7 +28,7 @@ function PersistLogin() {
       }
     }
     return () => (isMounted = false);
-  });
+  }, [auth.accessToken, refresh]);
 
   return <>{!persist ? <Outlet /> : isLoading ? <p>Loading</p> : <Outlet />}</>;
 }

@@ -25,7 +25,7 @@ function Header() {
         <nav>
           <ul>
             <li>
-              <Link to={`${auth.username}/dashboard`}>Dashboard</Link>
+              <Link to="/dashboard">Dashboard</Link>
             </li>
           </ul>
         </nav>

@@ -5,7 +5,7 @@ import Button from "../components/atoms/button/Button";
 import useAuth from "../hooks/useAuth";
 import { isAxiosError } from "axios";
 
-const LOGIN_URL = "/log-in";
+const LOGIN_URL = "/login";
 
 function Login() {
   const { setAuth, persist, setPersist } = useAuth();
@@ -54,7 +54,7 @@ function Login() {
       setPassword("");
       const accessToken = response?.data?.jwt;
       setAuth({ username, accessToken });
-      navigate(`/${username}/dashboard`, { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       if (isAxiosError(error)) {
         if (!error.response) {

@@ -1,15 +1,15 @@
-import { Router } from "express";
-import { login, logout, refresh, signUp } from "../controllers/user.controller";
+import { signUp, login, refresh, logout } from "../controllers/user.controller";
 
-export const userRouter = Router();
+const express = require("express");
+const router = express.Router();
 
 // Public routes
-userRouter.post("/sign-up", signUp);
-userRouter.post("/login", login);
-userRouter.get("/refresh", refresh);
+router.post("/sign-up", signUp);
+router.post("/login", login);
+router.get("/refresh", refresh);
 
 // Private routes
 // TODO: MAKE THIS ROUTE PROTECTED
-userRouter.get("/logout", logout);
+router.get("/logout", logout);
 
-module.exports = userRouter;
+export default router;

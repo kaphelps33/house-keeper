@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import User from "../models/user.model";
 import bcrypt from "bcryptjs";
+import type { UserModel } from "../models/user.model";
 
 var jwt = require("jsonwebtoken");
 
@@ -69,7 +70,7 @@ export const login = async (req: Request, res: Response) => {
   }
 
   // get user from db with given username
-  const user = User.getByUsername(username) as User | undefined;
+  const user = User.getByUsername(username) as UserModel | undefined;
 
   // if the user does not exist, send empty object
   if (!user) {
@@ -94,7 +95,7 @@ export const login = async (req: Request, res: Response) => {
       const refreshToken = jwt.sign(
         { username: user.username },
         process.env.JWT_PRIVATE_KEY,
-        { expiresIn: "1d" }
+        { expiresIn: "20s" }
       ) as string;
 
       User.updateUserRefreshToken(refreshToken, user.id);
@@ -113,14 +114,11 @@ export const login = async (req: Request, res: Response) => {
 export const refresh = async (req: Request, res: Response) => {
   console.log("refreshing...");
   const cookies = req.cookies;
-
   if (!cookies?.jwt) {
     return res.status(401);
   }
-
   const refreshToken = cookies.jwt;
   const foundUser = User.getUserByRefreshToken(refreshToken);
-
   if (!foundUser) {
     return res.status(403); // forbidden
   }
@@ -129,7 +127,7 @@ export const refresh = async (req: Request, res: Response) => {
       return res.sendStatus(403);
     }
     const accessToken = jwt.sign(
-      { username: decoded.username },
+      { id: decoded.id, username: decoded.username },
       process.env.JWT_PRIVATE_KEY,
       { expiresIn: "10s" }
     );

@@ -95,6 +95,7 @@ function SignUp() {
         }
       );
       alert("Sign up successful!");
+      navigate("/login", { replace: true });
     } catch (error) {
       if (isAxiosError(error)) {
         if (!error.response) {
