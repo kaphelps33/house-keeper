@@ -3,6 +3,7 @@ import useAuth from "../hooks/useAuth";
 import axios from "../api/axios";
 import { isAxiosError } from "axios";
 import AddHome from "../components/AddHome";
+import Rooms from "../components/Rooms";
 
 function Dashboard() {
   const { auth } = useAuth();
@@ -29,12 +30,12 @@ function Dashboard() {
   });
 
   return (
-    <main className="h-screen w-full">
+    <main className="h-screen w-full flex items-center">
       <title>House Keeper | Dashboard</title>
-      <h2>{auth.username}'s Dashboard</h2>
+      <h2 className="font-bold text-xl">{auth.username}'s Dashboard</h2>
       {/* If the user has no homes they are given a form to make a new home */}
       {/* If the use does have a home, they are displayed their inventory */}
-      {home === null ? <AddHome /> : <section>some {home}</section>}
+      {home === null ? <AddHome /> : <Rooms homeId={home} />}
     </main>
   );
 }

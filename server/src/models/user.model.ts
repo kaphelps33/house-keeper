@@ -1,4 +1,5 @@
 import database from "../db/db";
+import formatDate from "../services/date.service";
 
 export interface UserModel {
   user_id: number;
@@ -46,17 +47,12 @@ const User = {
    * @param password hashed password of new user as a string
    * @param date current date and time as a string
    */
-  createNewUser(
-    name: string,
-    username: string,
-    password: string,
-    date: string
-  ) {
+  createNewUser(name: string, username: string, password: string) {
     database
       .prepare(
         "INSERT INTO User (name, username, password_hash, date_created) VALUES (?, ?, ?, ?);"
       )
-      .run(name, username.toLowerCase(), password, date);
+      .run(name, username.toLowerCase(), password, formatDate(new Date()));
   },
   /**
    * Check if a user exists based on a username

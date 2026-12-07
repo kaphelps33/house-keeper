@@ -5,26 +5,6 @@ import type { UserModel } from "../models/user.model";
 
 var jwt = require("jsonwebtoken");
 
-function padTwoDigits(num: number) {
-  return num.toString().padStart(2, "0");
-}
-
-function formatDate(date: Date, dateDivider: string = "-") {
-  return (
-    [
-      date.getFullYear(),
-      padTwoDigits(date.getMonth() + 1),
-      padTwoDigits(date.getDate())
-    ].join(dateDivider) +
-    " " +
-    [
-      padTwoDigits(date.getHours()),
-      padTwoDigits(date.getMinutes()),
-      padTwoDigits(date.getSeconds())
-    ].join(":")
-  );
-}
-
 export const signUp = async (req: Request, res: Response) => {
   const {
     name,
@@ -44,11 +24,9 @@ export const signUp = async (req: Request, res: Response) => {
 
   // if user does not exist, add them to the database
   if (!user) {
-    // date and time of creation: date_time
-    const date = formatDate(new Date());
     const hashedPassword = await bcrypt.hash(password, 10);
     // Add new user to database
-    User.createNewUser(name, username, hashedPassword, date);
+    User.createNewUser(name, username, hashedPassword);
     console.log("User added to database");
     return res.status(201).json({ message: "user added to database" });
   } else {
@@ -98,7 +76,7 @@ export const login = async (req: Request, res: Response) => {
         { expiresIn: "20s" }
       ) as string;
 
-      User.updateUserRefreshToken(refreshToken, user.id);
+      User.updateUserRefreshToken(refreshToken, user.user_id);
 
       res.cookie("jwt", refreshToken, {
         httpOnly: true,
@@ -152,7 +130,7 @@ export const logout = async (req: Request, res: Response) => {
   }
 
   // clear users refresh token
-  User.updateUserRefreshToken("", foundUser.id);
+  User.updateUserRefreshToken("", foundUser.user_id);
 
   res.clearCookie("jwt", { httpOnly: true, secure: true });
   res.sendStatus(204);

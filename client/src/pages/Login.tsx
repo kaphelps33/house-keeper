@@ -5,7 +5,7 @@ import Button from "../components/atoms/button/Button";
 import useAuth from "../hooks/useAuth";
 import { isAxiosError } from "axios";
 
-const LOGIN_URL = "/login";
+const LOGIN_URL = "/auth/login";
 
 function Login() {
   const { setAuth, persist, setPersist } = useAuth();

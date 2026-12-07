@@ -1,7 +1,8 @@
-import { signUp, login, refresh, logout } from "../controllers/user.controller";
+import type { Router } from "express";
+import { signUp, login, refresh, logout } from "../controllers/auth.controller";
 
 const express = require("express");
-const router = express.Router();
+const router: Router = express.Router();
 
 // Public routes
 router.post("/sign-up", signUp);
@@ -12,4 +13,4 @@ router.get("/refresh", refresh);
 // TODO: MAKE THIS ROUTE PROTECTED
 router.get("/logout", logout);
 
-export default router;
+module.exports = router;

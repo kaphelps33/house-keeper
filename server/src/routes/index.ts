@@ -1,10 +1,12 @@
-const express = require("express");
-const router = express.Router();
+import type { Router } from "express";
 
-const userRoutes = require("./user.routes");
+const express = require("express");
+const router: Router = express.Router();
+
+const authRoutes = require("./auth");
 // const homeRoutes = require("./home.routes");
 
-router.use("/user", userRoutes);
+router.use("/auth", authRoutes);
 // router.use("/homes", homeRoutes);
 
 export default router;
