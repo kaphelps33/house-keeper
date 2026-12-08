@@ -1,0 +1,53 @@
+import { useState } from "react";
+import Label from "./atoms/label/Label";
+import Input from "./atoms/input/Input";
+import Button from "./atoms/button/Button";
+import { axiosPrivate } from "../api/axios";
+import { isAxiosError } from "axios";
+
+function AddRoom() {
+  const [roomName, setRoomName] = useState("");
+
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!roomName) {
+      alert("You must add a room name!");
+      return;
+    }
+
+    try {
+      const response = await axiosPrivate.post(
+        "/room",
+        JSON.stringify({ roomName }),
+        { headers: { "Content-Type": "application/json" } }
+      );
+    } catch (err) {
+      if (isAxiosError(err)) {
+        if (!err.response) {
+          console.error("Could not connect to server");
+        }
+      }
+    }
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="bg-blue-50 p-2 flex flex-col justify-around"
+    >
+      <p className="font-bold text-lg">Add Rooms Here</p>
+      <Label children="Room Name" htmlFor="room-name" />
+      <Input
+        type="text"
+        id="room-name"
+        value={roomName}
+        onChange={(event) => setRoomName(event.target.value)}
+        autoComplete="off"
+        min={2}
+        max={20}
+      />
+      <Button type="submit" children="Add" />
+    </form>
+  );
+}
+export default AddRoom;

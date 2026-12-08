@@ -52,7 +52,7 @@ function Login() {
       );
       setUsername("");
       setPassword("");
-      const accessToken = response?.data?.jwt;
+      const accessToken = response?.data?.jwt?.accessToken;
       setAuth({ username, accessToken });
       navigate("/dashboard", { replace: true });
     } catch (error) {
@@ -78,7 +78,7 @@ function Login() {
   };
 
   useEffect(() => {
-    localStorage.setItem("persist", persist);
+    localStorage.setItem("persist", JSON.stringify(persist));
   }, [persist]);
 
   return (

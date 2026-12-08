@@ -6,6 +6,7 @@ import User from "./models/user.model";
 import Home from "./models/home.model";
 import database from "./db/db";
 import router from "./routes";
+import formatDate from "./services/date.service";
 
 declare global {
   namespace Express {
@@ -31,31 +32,44 @@ var jwt = require("jsonwebtoken");
 
 app.use("/", router);
 
+const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) {
+    return res.sendStatus(401);
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  jwt.verify(token, process.env.JWT_PRIVATE_KEY, (err, decoded) => {
+    if (err) {
+      // invalid token
+      return res.sendStatus(403);
+    }
+    if (!decoded || !decoded.id) {
+      return res.sendStatus(403);
+    }
+
+    req.userId = decoded.id;
+    next();
+  });
+};
+
 app.get("/api/health", (req: Request, res: Response) => {
   res.status(200).json({ status: "ok" });
 });
 
 // HOMES ROUTES
-app.get("/:username/homes", async (req: Request, res: Response) => {
-  const foundUser = User.getByUsername(req.params.username as string);
-  if (!foundUser) {
-    return res.status(401).json({ error: "no user with that name exists" });
-  }
-  const home_id = User.getUserHomeById(foundUser.user_id);
+app.get("/home", verifyJWT, async (req: Request, res: Response) => {
+  const home_id = User.getUserHomeById(parseInt(req.userId!));
   if (home_id === null) {
     return res
       .status(200)
-      .json({ message: "no homes found for this user", home: undefined });
-  } else {
-    return res.status(200).json({ message: "success", home: home_id });
+      .json({ message: "no homes found for this user", home: null });
   }
+  return res.status(200).json({ message: "success", home: home_id });
 });
 
-app.post("/:username/homes", async (req: Request, res: Response) => {
-  const foundUser = User.getByUsername(req.params.username as string);
-  if (!foundUser) {
-    return res.status(401).json({ error: "no user with that name exists" });
-  }
+app.post("/home", verifyJWT, async (req: Request, res: Response) => {
   const { homeName } = req.body;
   if (!homeName) {
     return res.status(404).json({ error: "missing home name" });
@@ -63,15 +77,11 @@ app.post("/:username/homes", async (req: Request, res: Response) => {
   const { home_id } = Home.createNewHome(homeName);
 
   // update the home_id field in the respective user row
-  User.addHome(home_id, foundUser.user_id);
-
-  database
-    .prepare("UPDATE User SET home_id = ? WHERE user_id = ?;")
-    .run(home_id, foundUser.user_id);
+  User.addHome(home_id, parseInt(req.userId!));
 
   const verify = database
     .prepare("SELECT home_id FROM User WHERE user_id = ?;")
-    .get(foundUser.user_id);
+    .get(req.userId);
 
   if (verify != home_id) {
     return res
@@ -82,19 +92,32 @@ app.post("/:username/homes", async (req: Request, res: Response) => {
   }
 });
 
-const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
-  const authHeader = req.headers["authorization"];
-  if (!authHeader) {
-    return res.send(401);
+interface Room {
+  room_id: number;
+  name: string;
+  date_created: string;
+  home_id: number;
+}
+
+app.get("/room", verifyJWT, (req: Request, res: Response) => {
+  const home = User.getUserHomeById(parseInt(req.userId!));
+  const rooms = database
+    .prepare("SELECT * FROM Room WHERE home_id = ?;")
+    .all(home) as [Room];
+  return res.status(200).json({ rooms: rooms });
+});
+
+app.post("/room", verifyJWT, (req: Request, res: Response) => {
+  const home = User.getUserHomeById(parseInt(req.userId!));
+  const { roomName } = req.body;
+
+  if (!roomName) {
+    return res.status(404).json({ error: "missing room name" });
   }
-  console.log(authHeader);
-  const token = authHeader.split(" ")[1];
-  jwt.verify(token, process.env.JWT_PRIVATE_KEY, (err, decoded) => {
-    if (err) {
-      // invalid token
-      return res.status(403);
-    }
-    req.user = decoded.username;
-    next();
-  });
-};
+
+  database
+    .prepare("INSERT INTO Room (name, date_created, home_id) VALUES (?, ?, ?);")
+    .run(roomName, formatDate(new Date()), home);
+
+  return res.status(200);
+});

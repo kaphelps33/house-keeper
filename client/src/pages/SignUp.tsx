@@ -20,7 +20,7 @@ const NAME_REGEX = /^[a-zA-Z]+.{2,}$/;
 const USERNAME_REGEX = /^[a-zA-Z][a-zA-Z0-9-_]{2,20}$/;
 const PASSWORD_REGEX =
   /^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/;
-const SIGN_UP_URL = "/sign-up";
+const SIGN_UP_URL = "/auth/sign-up";
 
 function SignUp() {
   const nameRef = useRef<HTMLInputElement>(null);

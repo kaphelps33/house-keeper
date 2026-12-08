@@ -1,21 +1,23 @@
 import { useState, useEffect } from "react";
 import useAuth from "../hooks/useAuth";
-import axios from "../api/axios";
 import { isAxiosError } from "axios";
 import AddHome from "../components/AddHome";
 import Rooms from "../components/Rooms";
+import useAxiosPrivate from "../hooks/useAxiosPrivate";
 
 function Dashboard() {
   const { auth } = useAuth();
 
   const [home, setHome] = useState(null);
+  const axiosPrivate = useAxiosPrivate();
 
-  const HOMES_URL = `/${auth.username}/homes`;
-  // On mount, GET /:username/home to see if the user has a home to display
   useEffect(() => {
+    if (!auth.username) {
+      return;
+    }
     const fetchHome = async () => {
       try {
-        const response = await axios.get(HOMES_URL);
+        const response = await axiosPrivate.get("/home");
         console.log(response.data);
         setHome(response.data.home);
       } catch (err) {
@@ -27,15 +29,15 @@ function Dashboard() {
       }
     };
     fetchHome();
-  });
+  }, [auth.username, axiosPrivate]);
 
   return (
-    <main className="h-screen w-full flex items-center">
+    <main className="h-screen w-full flex items-center flex-col">
       <title>House Keeper | Dashboard</title>
       <h2 className="font-bold text-xl">{auth.username}'s Dashboard</h2>
       {/* If the user has no homes they are given a form to make a new home */}
       {/* If the use does have a home, they are displayed their inventory */}
-      {home === null ? <AddHome /> : <Rooms homeId={home} />}
+      {home === null ? <AddHome /> : <Rooms />}
     </main>
   );
 }

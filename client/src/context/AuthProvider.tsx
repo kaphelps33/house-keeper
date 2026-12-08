@@ -11,14 +11,14 @@ interface AuthState {
 interface AuthContextType {
   auth: AuthState;
   setAuth: Dispatch<SetStateAction<AuthState>>;
-  persist: React.ComponentState;
+  persist: boolean;
   setPersist: Dispatch<SetStateAction<boolean>>;
 }
 
-const AuthContext = createContext<AuthContextType | null>({});
+const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: JSX.Element }) {
-  const [auth, setAuth] = useState({});
+  const [auth, setAuth] = useState<AuthState>({});
   const [persist, setPersist] = useState(
     JSON.parse(localStorage.getItem("persist")!) || false
   );

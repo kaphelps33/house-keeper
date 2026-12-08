@@ -64,16 +64,17 @@ export const login = async (req: Request, res: Response) => {
       // jwt access token
       const accessToken = jwt.sign(
         {
+          id: user.user_id,
           username: user.username
         },
         process.env.JWT_PRIVATE_KEY,
-        { expiresIn: "15s" }
+        { expiresIn: "15m" }
       );
       // jwt refresh token
       const refreshToken = jwt.sign(
-        { username: user.username },
+        { id: user.user_id, username: user.username },
         process.env.JWT_PRIVATE_KEY,
-        { expiresIn: "20s" }
+        { expiresIn: "1d" }
       ) as string;
 
       User.updateUserRefreshToken(refreshToken, user.user_id);
@@ -93,12 +94,12 @@ export const refresh = async (req: Request, res: Response) => {
   console.log("refreshing...");
   const cookies = req.cookies;
   if (!cookies?.jwt) {
-    return res.status(401);
+    return res.sendStatus(401);
   }
   const refreshToken = cookies.jwt;
   const foundUser = User.getUserByRefreshToken(refreshToken);
   if (!foundUser) {
-    return res.status(403); // forbidden
+    return res.sendStatus(403); // forbidden
   }
   jwt.verify(refreshToken, process.env.JWT_PRIVATE_KEY, (err, decoded) => {
     if (err || foundUser.username !== decoded.username) {
@@ -107,9 +108,9 @@ export const refresh = async (req: Request, res: Response) => {
     const accessToken = jwt.sign(
       { id: decoded.id, username: decoded.username },
       process.env.JWT_PRIVATE_KEY,
-      { expiresIn: "10s" }
+      { expiresIn: "1d" }
     );
-    res.json({ accessToken });
+    res.json({ accessToken, username: foundUser.username });
   });
 };
 

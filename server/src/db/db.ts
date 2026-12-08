@@ -47,7 +47,7 @@ database.exec(
         room_id INTEGER PRIMARY KEY NOT NULL,
         name TEXT NOT NULL,
         date_created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        home_id INT,
+        home_id INTEGER,
         FOREIGN KEY(home_id) REFERENCES Home(home_id)
     );`
 );

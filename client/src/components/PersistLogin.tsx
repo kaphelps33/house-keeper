@@ -16,6 +16,7 @@ function PersistLogin() {
       } catch (err) {
         console.error(err);
       } finally {
+        isMounted = false;
         setIsLoading(false);
       }
     };

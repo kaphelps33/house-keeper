@@ -4,6 +4,7 @@ import Button from "./atoms/button/Button";
 import axios from "../api/axios";
 import useAuth from "../hooks/useAuth";
 import { isAxiosError } from "axios";
+import useAxiosPrivate from "../hooks/useAxiosPrivate";
 
 function AddHome() {
   const { auth } = useAuth();
@@ -14,6 +15,8 @@ function AddHome() {
 
   const [homeName, setHomeName] = useState("");
   const [error, setError] = useState("");
+
+  const axiosPrivate = useAxiosPrivate();
 
   useEffect(() => {
     homeNameRef.current?.focus();
@@ -27,11 +30,12 @@ function AddHome() {
     }
 
     try {
-      const response = await axios.post(
-        `/${auth.username}/homes`,
+      const response = await axiosPrivate.post(
+        "/home",
         JSON.stringify({ homeName }),
         { headers: { "Content-Type": "application/json" } }
       );
+      alert(`${homeName} added successfully!`);
       navigate("/dashboard", { replace: true });
     } catch (err) {
       if (isAxiosError(err)) {
