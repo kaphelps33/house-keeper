@@ -5,7 +5,7 @@ import Button from "./atoms/button/Button";
 import { axiosPrivate } from "../api/axios";
 import { isAxiosError } from "axios";
 
-function AddRoom() {
+function AddRoom({ fetchRooms }: { fetchRooms: () => Promise<void> }) {
   const [roomName, setRoomName] = useState("");
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -21,6 +21,8 @@ function AddRoom() {
         JSON.stringify({ roomName }),
         { headers: { "Content-Type": "application/json" } }
       );
+      setRoomName("");
+      await fetchRooms();
     } catch (err) {
       if (isAxiosError(err)) {
         if (!err.response) {
@@ -31,21 +33,20 @@ function AddRoom() {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="bg-blue-50 p-2 flex flex-col justify-around"
-    >
-      <p className="font-bold text-lg">Add Rooms Here</p>
-      <Label children="Room Name" htmlFor="room-name" />
-      <Input
-        type="text"
-        id="room-name"
-        value={roomName}
-        onChange={(event) => setRoomName(event.target.value)}
-        autoComplete="off"
-        min={2}
-        max={20}
-      />
+    <form onSubmit={handleSubmit} className="bg-blue-50 p-2 flex flex-row">
+      <div>
+        <Label children="Room Name" htmlFor="room-name" />
+        <Input
+          type="text"
+          id="room-name"
+          value={roomName}
+          onChange={(event) => setRoomName(event.target.value)}
+          autoComplete="off"
+          min={2}
+          max={20}
+        />
+      </div>
+
       <Button type="submit" children="Add" />
     </form>
   );

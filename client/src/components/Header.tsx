@@ -17,7 +17,7 @@ function Header() {
   };
 
   return (
-    <header className="p-3 flex flex-row items-center justify-between bg-light-green">
+    <header className="p-3 flex flex-row items-center justify-between bg-light-green w-full">
       <Link to="/" className="text-3xl font-black">
         House Keeper
       </Link>

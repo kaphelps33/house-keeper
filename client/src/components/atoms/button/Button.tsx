@@ -19,7 +19,7 @@ function Button({ variant = "primary", children, ...rest }: ButtonProps) {
   };
   return (
     <button
-      className={`border rounded cursor-pointer h-9 leading-6.75 min-w-13.5 text-center select-none touch-manipulation whitespace-pre transition-[0.2s] duration-[ease] px-3 py-0 border-solid ${variantStyling} disabled:opacity-50 disabled:cursor-not-allowed`}
+      className={`border rounded cursor-pointer h-9 leading-6.75 min-w-13.5 text-center select-none touch-manipulation whitespace-pre transition-[0.2s] duration-[ease] px-3 py-0 border-solid ${variantStyling()} disabled:opacity-50 disabled:cursor-not-allowed`}
       {...rest}
     >
       {children}

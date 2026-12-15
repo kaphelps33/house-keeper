@@ -4,9 +4,9 @@ const express = require("express");
 const router: Router = express.Router();
 
 const authRoutes = require("./auth.routes");
-// const homeRoutes = require("./home.routes");
+const homeRoutes = require("./home.routes");
 
 router.use("/auth", authRoutes);
-// router.use("/homes", homeRoutes);
+router.use("/", homeRoutes);
 
 export default router;

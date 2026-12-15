@@ -91,7 +91,6 @@ export const login = async (req: Request, res: Response) => {
 };
 
 export const refresh = async (req: Request, res: Response) => {
-  console.log("refreshing...");
   const cookies = req.cookies;
   if (!cookies?.jwt) {
     return res.sendStatus(401);

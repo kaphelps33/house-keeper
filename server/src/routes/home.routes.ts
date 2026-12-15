@@ -1,9 +1,11 @@
-import { addHome, getHomes } from "../controllers/home.controller";
+import type { Router } from "express";
+import { addHome, getHome } from "../controllers/home.controller";
+import { verifyJWT } from "../services/verify.service";
 
 const express = require("express");
-const router = express.Router({ mergeParams: true });
+const router: Router = express.Router();
 
-router.get("/:username/homes", getHomes);
-router.post("/:username/homes", addHome);
+router.get("/home", verifyJWT, getHome);
+router.post("/home", verifyJWT, addHome);
 
-export default router;
+module.exports = router;

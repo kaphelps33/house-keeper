@@ -3,10 +3,11 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import type { NextFunction, Request, Response } from "express";
 import User from "./models/user.model";
-import Home from "./models/home.model";
 import database from "./db/db";
 import router from "./routes";
 import formatDate from "./services/date.service";
+import Room from "./models/room.model";
+import { it } from "node:test";
 
 declare global {
   namespace Express {
@@ -58,40 +59,6 @@ app.get("/api/health", (req: Request, res: Response) => {
   res.status(200).json({ status: "ok" });
 });
 
-// HOMES ROUTES
-app.get("/home", verifyJWT, async (req: Request, res: Response) => {
-  const home_id = User.getUserHomeById(parseInt(req.userId!));
-  if (home_id === null) {
-    return res
-      .status(200)
-      .json({ message: "no homes found for this user", home: null });
-  }
-  return res.status(200).json({ message: "success", home: home_id });
-});
-
-app.post("/home", verifyJWT, async (req: Request, res: Response) => {
-  const { homeName } = req.body;
-  if (!homeName) {
-    return res.status(404).json({ error: "missing home name" });
-  }
-  const { home_id } = Home.createNewHome(homeName);
-
-  // update the home_id field in the respective user row
-  User.addHome(home_id, parseInt(req.userId!));
-
-  const verify = database
-    .prepare("SELECT home_id FROM User WHERE user_id = ?;")
-    .get(req.userId);
-
-  if (verify != home_id) {
-    return res
-      .status(200)
-      .json({ error: "inserted home id does not match on created!" });
-  } else {
-    return res.status(200).json({ message: "success", home: home_id });
-  }
-});
-
 interface Room {
   room_id: number;
   name: string;
@@ -115,9 +82,56 @@ app.post("/room", verifyJWT, (req: Request, res: Response) => {
     return res.status(404).json({ error: "missing room name" });
   }
 
-  database
-    .prepare("INSERT INTO Room (name, date_created, home_id) VALUES (?, ?, ?);")
-    .run(roomName, formatDate(new Date()), home);
+  Room.createNewRoom(roomName, home);
 
   return res.status(200);
+});
+
+app.patch("/room/:id", verifyJWT, (req: Request, res: Response) => {
+  const { roomName } = req.body;
+  const roomId = parseInt(req.params.id[0]!);
+  const existingRoom = Room.getRoomById(roomId);
+  const duplicate = Room.checkForDuplicateRooms(existingRoom.home_id, roomName);
+  if (duplicate) {
+    return res.sendStatus(409);
+  }
+  Room.changeRoomName(roomName, roomId);
+  return res.sendStatus(200);
+});
+
+interface Item {
+  item_id: number;
+  name: string;
+  price: number;
+  date_added: string;
+  date_expire: string;
+  added_by: number;
+  room_id: number;
+}
+
+app.get("/:id/items", verifyJWT, (req: Request, res: Response) => {
+  const roomId = parseInt(req.params.id[0]!);
+  const items = database
+    .prepare("SELECT * FROM Item WHERE room_id = ?;")
+    .all(roomId) as Array<Item>;
+
+  res.status(200).json({ items: items });
+});
+
+app.post("/:id/item", verifyJWT, (req: Request, res: Response) => {
+  const roomId = parseInt(req.params.id[0]!);
+  const userId = req.userId;
+  const {
+    name,
+    price,
+    date_expire
+  }: { name: string; price: number; date_expire: string } = req.body;
+  // Item is added now
+  const date_added = formatDate(new Date());
+  const item = database
+    .prepare(
+      "INSERT INTO Item (name, price, date_added, date_expire, added_by, room_id) VALUES (?,?,?,?,?,?);"
+    )
+    .run(name, price * 100, date_added, date_expire, userId, roomId);
+  res.status(200).json({ item: item });
 });

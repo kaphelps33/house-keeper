@@ -1,0 +1,101 @@
+import { useState } from "react";
+
+import Input from "./atoms/input/Input";
+import useAxiosPrivate from "../hooks/useAxiosPrivate";
+import { isAxiosError } from "axios";
+import Items from "./Items";
+
+interface Room {
+  room_id: number;
+  name: string;
+}
+
+const ROOM_NAME_REGEX = /^[a-zA-Z]+$/;
+
+function RoomColumn({
+  room,
+  fetchRooms
+}: {
+  room: Room;
+  fetchRooms: () => Promise<void>;
+}) {
+  const [editing, isEditing] = useState(false);
+  const [roomName, setRoomName] = useState("");
+
+  const axiosPrivate = useAxiosPrivate();
+
+  const changeRoomName = (roomId: number, roomName: string) => {
+    const validName = ROOM_NAME_REGEX.test(roomName);
+
+    if (!validName) {
+      alert("Room name can only contain letters!");
+      return;
+    }
+    try {
+      const response = axiosPrivate.patch(
+        `/room/${roomId}`,
+        JSON.stringify({ roomName })
+      );
+      fetchRooms();
+    } catch (err) {
+      if (isAxiosError(err)) {
+        if (!err.response) {
+          console.error("No server response");
+        } else if (err.response.status === 409) {
+          alert(
+            `You already have a room called ${roomName} in your home! Please choose another name!`
+          );
+          return;
+        }
+      }
+    } finally {
+      setRoomName("");
+      isEditing(false);
+    }
+  };
+
+  return (
+    <div className="bg-light-green p-5 flex-1 rounded" key={room.room_id}>
+      <div className="flex flex-row justify-between gap-4 w-full">
+        {!editing ? (
+          <p
+            className="font-bold text-lg"
+            onDoubleClick={() => {
+              isEditing(true);
+            }}
+          >
+            {room.name}
+          </p>
+        ) : (
+          <Input
+            type="text"
+            value={roomName}
+            onChange={(event) => {
+              setRoomName(event.target.value);
+            }}
+            onBlur={() => {
+              isEditing(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                isEditing(false);
+                event.preventDefault();
+                event.stopPropagation();
+              } else if (event.key === "Enter") {
+                changeRoomName(room.room_id, roomName);
+                event.preventDefault();
+                event.stopPropagation();
+              }
+            }}
+            autoFocus
+            placeholder="Enter a new room name here"
+          />
+        )}
+        
+      </div>
+      <Items roomId={room.room_id} />
+    </div>
+  );
+}
+
+export default RoomColumn;
