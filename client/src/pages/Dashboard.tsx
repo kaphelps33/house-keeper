@@ -35,8 +35,6 @@ function Dashboard() {
     <main className="h-screen w-full flex items-center flex-col">
       <title>House Keeper | Dashboard</title>
       <h2 className="font-bold text-xl">{auth.username}'s Dashboard</h2>
-      {/* If the user has no homes they are given a form to make a new home */}
-      {/* If the use does have a home, they are displayed their inventory */}
       {home === null ? <AddHome /> : <Rooms />}
     </main>
   );

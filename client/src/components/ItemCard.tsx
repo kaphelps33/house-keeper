@@ -1,19 +1,28 @@
-interface Item {
-  item_id: number;
-  name: string;
-  price: number;
-  date_added: string;
-  date_expire: string;
-  added_by: number;
-  room_id: number;
-}
-function ItemCard({ item }: { item: Item }) {
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faX } from "@fortawesome/free-solid-svg-icons";
+import Button from "./atoms/button/Button";
+import type { Item } from "../types/Item";
+
+function ItemCard({
+  item,
+  deleteItem
+}: {
+  item: Item;
+  deleteItem: (itemId: number) => Promise<void>;
+}) {
   return (
-    <li className="w-full border-2 border-dark-green p-1 rounded">
-      <p>{item.name}</p>
-      <p>${item.price / 100}</p>
-      <p>Added: {item.date_added}</p>
-      <p>Expires: {item.date_expire}</p>
+    <li
+      className={`w-full border-2 border-dark-green p-1 rounded flex flex-row justify-between ${item.stock === "high" ? "bg-green" : item.stock === "medium" ? "bg-yellow-100" : "bg-danger"}`}
+    >
+      <div>
+        <p className="font-bold">{item.name}</p>
+        <p className="text-xs">{item.added_by}</p>
+      </div>
+
+      <Button
+        children={<FontAwesomeIcon icon={faX} />}
+        onClick={() => deleteItem(item.item_id)}
+      />
     </li>
   );
 }

@@ -66,12 +66,11 @@ database.exec(
   `CREATE TABLE IF NOT EXISTS Item (
         item_id INTEGER PRIMARY KEY NOT NULL,
         name TEXT NOT NULL,
-        price INT NOT NULL,
         date_added TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        date_expire TEXT,
-        added_by INTEGER,
-        room_id INTEGER,
-        FOREIGN KEY(added_by) REFERENCES User(user_id),
+        stock TEXT NOT NULL CHECK(stock IN ('high', 'medium', 'low')) DEFAULT 'high',
+        added_by TEXT NOT NULL,
+        room_id INTEGER NOT NULL,
+        FOREIGN KEY(added_by) REFERENCES User(username),
         FOREIGN KEY(room_id) REFERENCES Room(room_id)
     );`
 );

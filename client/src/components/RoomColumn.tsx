@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import Input from "./atoms/input/Input";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
 import { isAxiosError } from "axios";
@@ -32,10 +31,7 @@ function RoomColumn({
       return;
     }
     try {
-      const response = axiosPrivate.patch(
-        `/room/${roomId}`,
-        JSON.stringify({ roomName })
-      );
+      axiosPrivate.patch(`/room/${roomId}`, JSON.stringify({ roomName }));
       fetchRooms();
     } catch (err) {
       if (isAxiosError(err)) {
@@ -91,7 +87,6 @@ function RoomColumn({
             placeholder="Enter a new room name here"
           />
         )}
-        
       </div>
       <Items roomId={room.room_id} />
     </div>

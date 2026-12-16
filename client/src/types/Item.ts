@@ -1,6 +1,8 @@
 export interface Item {
-  id: string;
+  item_id: number;
   name: string;
-  stock: "full" | "low" | "empty";
-  room: string;
+  date_added: string;
+  stock: "high" | "medium" | "low";
+  added_by: string;
+  room_id: number;
 }

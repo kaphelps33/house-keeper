@@ -35,7 +35,7 @@ function Rooms() {
     <section className="flex flex-col w-full p-0.5">
       <div className="flex flex-col justify-around">
         <AddRoom fetchRooms={fetchRooms} />
-        <AddItem rooms={rooms} fetchRooms={fetchRooms} />
+        <AddItem rooms={rooms} />
       </div>
       <h5>Rooms in your house</h5>
       <div className="w-full h-full flex flex-row gap-2 justify-around overflow-y-auto">

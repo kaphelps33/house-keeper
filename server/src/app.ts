@@ -102,15 +102,15 @@ app.patch("/room/:id", verifyJWT, (req: Request, res: Response) => {
 interface Item {
   item_id: number;
   name: string;
-  price: number;
   date_added: string;
-  date_expire: string;
-  added_by: number;
+  stock: "high" | "medium" | "low";
+  added_by: string;
   room_id: number;
 }
 
 app.get("/:id/items", verifyJWT, (req: Request, res: Response) => {
   const roomId = parseInt(req.params.id[0]!);
+
   const items = database
     .prepare("SELECT * FROM Item WHERE room_id = ?;")
     .all(roomId) as Array<Item>;
@@ -120,18 +120,19 @@ app.get("/:id/items", verifyJWT, (req: Request, res: Response) => {
 
 app.post("/:id/item", verifyJWT, (req: Request, res: Response) => {
   const roomId = parseInt(req.params.id[0]!);
-  const userId = req.userId;
-  const {
-    name,
-    price,
-    date_expire
-  }: { name: string; price: number; date_expire: string } = req.body;
+  const added_by = User.getById(parseInt(req.userId!)).username;
+  const { name }: { name: string } = req.body;
   // Item is added now
   const date_added = formatDate(new Date());
   const item = database
     .prepare(
-      "INSERT INTO Item (name, price, date_added, date_expire, added_by, room_id) VALUES (?,?,?,?,?,?);"
+      "INSERT INTO Item (name, date_added, added_by, room_id) VALUES (?,?,?,?);"
     )
-    .run(name, price * 100, date_added, date_expire, userId, roomId);
+    .run(name, date_added, added_by, roomId);
   res.status(200).json({ item: item });
+});
+
+app.delete("/item/:id", verifyJWT, (req: Request, res: Response) => {
+  const itemId = parseInt(req.params.id[0]!);
+  database.prepare("DELETE FROM Item WHERE item_id = ?;").run(itemId);
 });
