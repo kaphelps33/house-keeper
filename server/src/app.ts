@@ -136,3 +136,9 @@ app.delete("/item/:id", verifyJWT, (req: Request, res: Response) => {
   const itemId = parseInt(req.params.id[0]!);
   database.prepare("DELETE FROM Item WHERE item_id = ?;").run(itemId);
 });
+
+// TODO: COMPLETE THIS
+app.patch("/item/:id", verifyJWT, (req: Request, res: Response) => {
+  const itemId = parseInt(req.params.id[0]!);
+  database.prepare("UPDATE Item SET stock = ? WHERE item_id = ?;").run();
+});

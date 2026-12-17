@@ -3,9 +3,14 @@ import useAxiosPrivate from "../hooks/useAxiosPrivate";
 import { isAxiosError } from "axios";
 import ItemCard from "./ItemCard";
 import type { Item } from "../types/Item";
+import Label from "./atoms/label/Label";
+import Input from "./atoms/input/Input";
+import Button from "./atoms/button/Button";
 
 function Items({ roomId }: { roomId: number }) {
   const [items, setItems] = useState(Array<Item>);
+  const [addItem, setAddItem] = useState(false);
+  const [itemName, setItemName] = useState("");
 
   const axiosPrivate = useAxiosPrivate();
 
@@ -26,6 +31,30 @@ function Items({ roomId }: { roomId: number }) {
     fetchItems();
   }, [fetchItems]);
 
+  const handleAddItem = (roomId: number) => {
+    if (!itemName) {
+      alert("Please fill out all fields before adding an item!");
+      return;
+    }
+    const name = itemName;
+    try {
+      axiosPrivate.post(`/${roomId}/item`, JSON.stringify({ name }), {
+        headers: {
+          "Content-Type": "application/json"
+        },
+        withCredentials: true
+      });
+      setItemName("");
+    } catch (err) {
+      if (isAxiosError(err)) {
+        if (!err.response) {
+          console.error("No server response");
+        }
+      }
+    }
+    fetchItems();
+  };
+
   const deleteItem = async (itemId: number) => {
     try {
       await axiosPrivate.delete(`/item/${itemId}`);
@@ -40,7 +69,38 @@ function Items({ roomId }: { roomId: number }) {
   };
 
   return (
-    <div>
+    <div className="flex flex-col gap-2">
+      <Button children="Add Item" onClick={() => setAddItem((prev) => !prev)} />
+      {addItem && (
+        <div className="w-full">
+          <Label
+            htmlFor="item-name"
+            children="Name (press Enter to add an item)"
+          />
+          <Input
+            type="text"
+            id="item-name"
+            required
+            autoComplete="off"
+            placeholder="Name"
+            value={itemName}
+            onChange={(event) => setItemName(event.target.value)}
+            onBlur={() => setAddItem(false)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                setAddItem(false);
+                event.preventDefault();
+                event.stopPropagation();
+              } else if (event.key === "Enter") {
+                handleAddItem(roomId);
+                event.preventDefault();
+                event.stopPropagation();
+              }
+            }}
+          />
+        </div>
+      )}
+
       {items.length === 0 ? (
         <p>No items in this room!</p>
       ) : (

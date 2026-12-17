@@ -19,7 +19,6 @@ function AddItem({ rooms }: { rooms: Array<Room> }) {
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    // TODO: IF SELECTED ROOM ID IS -1 SOMETHING IS WRONG, ABORT; OTHERWISE PROCEED
     if (selectedRoom === -1) {
       alert("You must select a room to add an item!");
       return;

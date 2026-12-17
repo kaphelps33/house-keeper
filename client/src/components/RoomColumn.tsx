@@ -3,6 +3,10 @@ import Input from "./atoms/input/Input";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
 import { isAxiosError } from "axios";
 import Items from "./Items";
+import Button from "./atoms/button/Button";
+import Label from "./atoms/label/Label";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlus } from "@fortawesome/free-solid-svg-icons";
 
 interface Room {
   room_id: number;
@@ -52,7 +56,7 @@ function RoomColumn({
 
   return (
     <div className="bg-light-green p-5 flex-1 rounded" key={room.room_id}>
-      <div className="flex flex-row justify-between gap-4 w-full">
+      <div className="flex flex-row justify-between gap-4 w-full mb-2 p-1">
         {!editing ? (
           <p
             className="font-bold text-lg"
