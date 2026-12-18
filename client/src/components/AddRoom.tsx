@@ -16,24 +16,28 @@ function AddRoom({ fetchRooms }: { fetchRooms: () => Promise<void> }) {
     }
 
     try {
-      const response = await axiosPrivate.post(
-        "/room",
-        JSON.stringify({ roomName }),
-        { headers: { "Content-Type": "application/json" } }
-      );
+      await axiosPrivate.post("/room", JSON.stringify({ roomName }), {
+        headers: { "Content-Type": "application/json" }
+      });
+
       setRoomName("");
       await fetchRooms();
     } catch (err) {
       if (isAxiosError(err)) {
         if (!err.response) {
           console.error("Could not connect to server");
+        } else if (err.response.status === 409) {
+          alert(`A room with the name ${roomName} already exists!`);
         }
       }
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-blue-50 p-2 flex flex-row">
+    <form
+      onSubmit={handleSubmit}
+      className="bg-blue-50 p-2 flex flex-row items-center h-fit w-full"
+    >
       <div>
         <Label children="Room Name" htmlFor="room-name" />
         <Input
@@ -46,7 +50,6 @@ function AddRoom({ fetchRooms }: { fetchRooms: () => Promise<void> }) {
           max={20}
         />
       </div>
-
       <Button type="submit" children="Add" />
     </form>
   );

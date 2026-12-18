@@ -81,15 +81,41 @@ app.post("/room", verifyJWT, (req: Request, res: Response) => {
   if (!roomName) {
     return res.status(404).json({ error: "missing room name" });
   }
-
+  const existingRoom = database
+    .prepare("SELECT * FROM Room WHERE home_id = ? AND name = ?;")
+    .get(home, roomName);
+  if (existingRoom) {
+    return res.sendStatus(409);
+  }
   Room.createNewRoom(roomName, home);
 
   return res.status(200);
 });
 
+app.delete("/room/:id", verifyJWT, (req: Request, res: Response) => {
+  const id = req.params.id;
+
+  if (typeof id !== "string") {
+    return res.status(400).json({ error: "Invalid item ID" });
+  }
+
+  const roomId = parseInt(id, 10);
+
+  database.prepare("DELETE FROM Item WHERE room_id = ?;").run(roomId);
+  database.prepare("DELETE FROM Room WHERE room_id = ?;").run(roomId);
+});
+
 app.patch("/room/:id", verifyJWT, (req: Request, res: Response) => {
   const { roomName } = req.body;
-  const roomId = parseInt(req.params.id[0]!);
+
+  const id = req.params.id;
+
+  if (typeof id !== "string") {
+    return res.status(400).json({ error: "Invalid item ID" });
+  }
+
+  const roomId = parseInt(id, 10);
+
   const existingRoom = Room.getRoomById(roomId);
   const duplicate = Room.checkForDuplicateRooms(existingRoom.home_id, roomName);
   if (duplicate) {
@@ -109,8 +135,13 @@ interface Item {
 }
 
 app.get("/:id/items", verifyJWT, (req: Request, res: Response) => {
-  const roomId = parseInt(req.params.id[0]!);
+  const id = req.params.id;
 
+  if (typeof id !== "string") {
+    return res.status(400).json({ error: "Invalid item ID" });
+  }
+
+  const roomId = parseInt(id, 10);
   const items = database
     .prepare("SELECT * FROM Item WHERE room_id = ?;")
     .all(roomId) as Array<Item>;
@@ -119,7 +150,13 @@ app.get("/:id/items", verifyJWT, (req: Request, res: Response) => {
 });
 
 app.post("/:id/item", verifyJWT, (req: Request, res: Response) => {
-  const roomId = parseInt(req.params.id[0]!);
+  const id = req.params.id;
+
+  if (typeof id !== "string") {
+    return res.status(400).json({ error: "Invalid item ID" });
+  }
+
+  const roomId = parseInt(id, 10);
   const added_by = User.getById(parseInt(req.userId!)).username;
   const { name }: { name: string } = req.body;
   // Item is added now
@@ -133,12 +170,61 @@ app.post("/:id/item", verifyJWT, (req: Request, res: Response) => {
 });
 
 app.delete("/item/:id", verifyJWT, (req: Request, res: Response) => {
-  const itemId = parseInt(req.params.id[0]!);
+  const id = req.params.id;
+
+  if (typeof id !== "string") {
+    return res.status(400).json({ error: "Invalid item ID" });
+  }
+
+  const itemId = parseInt(id, 10);
   database.prepare("DELETE FROM Item WHERE item_id = ?;").run(itemId);
 });
 
-// TODO: COMPLETE THIS
+/**
+ * Changes the stock on the item based on users request.
+ * If the user requests to raise an item stock (can only be done if the stock is not high),
+ * the client sends 1 to the server. This is added to the current stock to get the new stock.
+ * If the user requests to lower an item stock, the client sends -1. This works the same way.
+ */
 app.patch("/item/:id", verifyJWT, (req: Request, res: Response) => {
-  const itemId = parseInt(req.params.id[0]!);
-  database.prepare("UPDATE Item SET stock = ? WHERE item_id = ?;").run();
+  const id = req.params.id;
+
+  if (typeof id !== "string") {
+    return res.status(400).json({ error: "Invalid item ID" });
+  }
+
+  const itemId = parseInt(id, 10);
+
+  const { direction }: { direction: string } = req.body;
+
+  if (!Number.isInteger(itemId)) {
+    return res.status(400).json({ error: "invalid item id" });
+  }
+
+  if (direction !== "up" && direction !== "down") {
+    return res.status(400).json({ error: "invalid stock direction" });
+  }
+
+  const updatedItem = database
+    .prepare(
+      `
+    UPDATE Item
+    SET stock = CASE
+      WHEN ? = 'up' AND stock = 'low' THEN 'medium'
+      WHEN ? = 'up' AND stock = 'medium' THEN 'high'
+      WHEN ? = 'down' AND stock = 'high' THEN 'medium'
+      WHEN ? = 'down' AND stock = 'medium' THEN 'low'
+      ELSE stock
+    END
+    WHERE item_id = ?
+    RETURNING stock;
+    `
+    )
+    .get(direction, direction, direction, direction, itemId);
+
+  if (!updatedItem) {
+    return res.status(404).json({ error: "item not found" });
+  }
+
+  return res.status(200).json({ message: "stock updated" });
 });

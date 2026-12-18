@@ -6,14 +6,14 @@ import Items from "./Items";
 import Button from "./atoms/button/Button";
 import Label from "./atoms/label/Label";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 
 interface Room {
   room_id: number;
   name: string;
 }
 
-const ROOM_NAME_REGEX = /^[a-zA-Z]+$/;
+const ROOM_NAME_REGEX = /^[a-zA-Z0-9_]+( [a-zA-Z0-9_]+)*$/;
 
 function RoomColumn({
   room,
@@ -31,7 +31,7 @@ function RoomColumn({
     const validName = ROOM_NAME_REGEX.test(roomName);
 
     if (!validName) {
-      alert("Room name can only contain letters!");
+      alert("Room name can only contain letters and spaces!");
       return;
     }
     try {
@@ -51,6 +51,27 @@ function RoomColumn({
     } finally {
       setRoomName("");
       isEditing(false);
+    }
+  };
+
+  const deleteRoom = async (roomId: number) => {
+    const confirm = window.confirm(
+      `WARNING! YOU ARE ABOUT TO DELETE A ROOM!\n
+      Deleting a room will remove ALL items associated with that room!\n
+      This CANNOT be undone once you confirm! Are you sure you would like to delete?`
+    );
+
+    if (confirm) {
+      try {
+        await axiosPrivate.delete(`/room/${roomId}`);
+        fetchRooms();
+      } catch (err) {
+        if (isAxiosError(err)) {
+          if (!err.response) {
+            console.error("No server response");
+          }
+        }
+      }
     }
   };
 
@@ -91,6 +112,11 @@ function RoomColumn({
             placeholder="Enter a new room name here"
           />
         )}
+        <Button
+          children={<FontAwesomeIcon icon={faTrash} />}
+          variant="danger"
+          onClick={() => deleteRoom(room.room_id)}
+        />
       </div>
       <Items roomId={room.room_id} />
     </div>

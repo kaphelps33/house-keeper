@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
 import { isAxiosError } from "axios";
 import ItemCard from "./ItemCard";
@@ -11,6 +11,8 @@ function Items({ roomId }: { roomId: number }) {
   const [items, setItems] = useState(Array<Item>);
   const [addItem, setAddItem] = useState(false);
   const [itemName, setItemName] = useState("");
+
+  const itemNameRef = useRef<HTMLInputElement>(null);
 
   const axiosPrivate = useAxiosPrivate();
 
@@ -31,7 +33,7 @@ function Items({ roomId }: { roomId: number }) {
     fetchItems();
   }, [fetchItems]);
 
-  const handleAddItem = (roomId: number) => {
+  const handleAddItem = async (roomId: number) => {
     if (!itemName) {
       alert("Please fill out all fields before adding an item!");
       return;
@@ -52,7 +54,7 @@ function Items({ roomId }: { roomId: number }) {
         }
       }
     }
-    fetchItems();
+    await fetchItems();
   };
 
   const deleteItem = async (itemId: number) => {
@@ -65,12 +67,17 @@ function Items({ roomId }: { roomId: number }) {
         }
       }
     }
-    fetchItems();
+    await fetchItems();
+  };
+
+  const handleShowItemClick = () => {
+    setAddItem((prev) => !prev);
+    itemNameRef.current?.focus();
   };
 
   return (
     <div className="flex flex-col gap-2">
-      <Button children="Add Item" onClick={() => setAddItem((prev) => !prev)} />
+      <Button children="Add Item" onClick={() => handleShowItemClick()} />
       {addItem && (
         <div className="w-full">
           <Label
@@ -84,6 +91,7 @@ function Items({ roomId }: { roomId: number }) {
             autoComplete="off"
             placeholder="Name"
             value={itemName}
+            ref={itemNameRef}
             onChange={(event) => setItemName(event.target.value)}
             onBlur={() => setAddItem(false)}
             onKeyDown={(event) => {
@@ -106,7 +114,11 @@ function Items({ roomId }: { roomId: number }) {
       ) : (
         <ul className="flex flex-col gap-1">
           {items.map((item) => (
-            <ItemCard item={item} deleteItem={deleteItem} />
+            <ItemCard
+              item={item}
+              deleteItem={deleteItem}
+              fetchItems={fetchItems}
+            />
           ))}
         </ul>
       )}
