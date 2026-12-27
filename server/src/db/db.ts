@@ -42,6 +42,13 @@ database.exec(
     );`
 );
 
+/**
+ * Creates a new Item table if does not already exist
+ *  room_id: (Primary Key) unique identifier
+ *  name: room name
+ *  date_created: the date the room was added to the database
+ *  home_id: (Foreign Key) the id on the home a room belongs to (one home has many rooms)
+ */
 database.exec(
   `CREATE TABLE IF NOT EXISTS Room (
         room_id INTEGER PRIMARY KEY NOT NULL,
@@ -56,11 +63,9 @@ database.exec(
  * Creates a new Item table if one does not already exists.
  *  id: (Primary Key) unique identifier
  *  name: name of the item
- *  price: price of the item in cents (store $1.00 as 1.00 * 100 = 100, display as 100 / 100 = 1)
- *  date_added: the date the item was added to the database
- *  date_expire: the date that the item will expire on (since some items do not expire, this is nullable)
- *  added_by: the ID of the user the item was added by
- *  room_id: (Foreign Key) the id of the room the items belongs to
+ *  date_added: date item was added to database
+ *  added_by: (Foreign Key) the username (unique) of the user the item was added by
+ *  room_id: (Foreign Key) the id of the room the items belongs to (one room has many items)
  */
 database.exec(
   `CREATE TABLE IF NOT EXISTS Item (

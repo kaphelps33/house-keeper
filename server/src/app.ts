@@ -7,7 +7,6 @@ import database from "./db/db";
 import router from "./routes";
 import formatDate from "./services/date.service";
 import Room from "./models/room.model";
-import { it } from "node:test";
 
 declare global {
   namespace Express {
@@ -41,7 +40,7 @@ const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
 
   const token = authHeader.split(" ")[1];
 
-  jwt.verify(token, process.env.JWT_PRIVATE_KEY, (err, decoded) => {
+  jwt.verify(token, process.env.JWT_PRIVATE_KEY, (err: Error, decoded) => {
     if (err) {
       // invalid token
       return res.sendStatus(403);
@@ -169,6 +168,9 @@ app.post("/:id/item", verifyJWT, (req: Request, res: Response) => {
   res.status(200).json({ item: item });
 });
 
+/**
+ * Deletes and item of the users choice.
+ */
 app.delete("/item/:id", verifyJWT, (req: Request, res: Response) => {
   const id = req.params.id;
 
@@ -197,14 +199,18 @@ app.patch("/item/:id", verifyJWT, (req: Request, res: Response) => {
 
   const { direction }: { direction: string } = req.body;
 
+  // Safety check that item id is a number
   if (!Number.isInteger(itemId)) {
     return res.status(400).json({ error: "invalid item id" });
   }
 
+  // Safety check for right directions: up and down
   if (direction !== "up" && direction !== "down") {
     return res.status(400).json({ error: "invalid stock direction" });
   }
 
+  // Updates an items stock using SQLITEs CASE function
+  // Protects against a stock moving out of bounds
   const updatedItem = database
     .prepare(
       `
@@ -222,9 +228,11 @@ app.patch("/item/:id", verifyJWT, (req: Request, res: Response) => {
     )
     .get(direction, direction, direction, direction, itemId);
 
+  // if no item returns from database, the item does not exist
   if (!updatedItem) {
     return res.status(404).json({ error: "item not found" });
   }
 
+  // success
   return res.status(200).json({ message: "stock updated" });
 });

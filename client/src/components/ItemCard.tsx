@@ -64,7 +64,8 @@ function ItemCard({
             {<FontAwesomeIcon icon={faArrowDown} />}
           </button>
         </div>
-        <p className="text-xs">Stock</p>
+        {/* <p className="text-xs">Stock</p> */}
+        <p className="text-xs capitalize">stock: {item.stock}</p>
       </div>
       <Button
         variant="danger"
