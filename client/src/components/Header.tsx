@@ -21,15 +21,6 @@ function Header() {
       <Link to="/" className="text-3xl font-black">
         House Keeper
       </Link>
-      {auth.accessToken && (
-        <nav>
-          <ul>
-            <li>
-              <Link to="/dashboard">Dashboard</Link>
-            </li>
-          </ul>
-        </nav>
-      )}
       {auth.accessToken ? (
         <Button
           children={"Logout"}
@@ -37,12 +28,17 @@ function Header() {
           onClick={() => signOut()}
         />
       ) : (
-        <div>
-          <Button
-            children={"Login"}
-            variant="primary"
-            onClick={() => (window.location.href = "/login")}
-          />
+        <div className="flex gap-3">
+          <Link to={"/login"}>
+            <Button
+              children={"Login"}
+              variant="primary"
+              onClick={() => (window.location.href = "/login")}
+            />
+          </Link>
+          <Link to={"/sign-up"}>
+            <Button children={"Sign Up"} variant="secondary" />
+          </Link>
         </div>
       )}
     </header>

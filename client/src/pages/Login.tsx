@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate, Link, useLocation, data } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import axios from "../api/axios";
 import Button from "../components/atoms/button/Button";
 import useAuth from "../hooks/useAuth";
