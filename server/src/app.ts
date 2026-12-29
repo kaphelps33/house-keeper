@@ -179,7 +179,14 @@ app.delete("/item/:id", verifyJWT, (req: Request, res: Response) => {
   }
 
   const itemId = parseInt(id, 10);
-  database.prepare("DELETE FROM Item WHERE item_id = ?;").run(itemId);
+  const result = database
+    .prepare("DELETE FROM Item WHERE item_id = ?;")
+    .run(itemId);
+  if (result.changes === 0) {
+    return res.status(404).json({ error: "item not found" });
+  }
+
+  return res.sendStatus(204);
 });
 
 /**

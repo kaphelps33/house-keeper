@@ -8,7 +8,7 @@ import Input from "./atoms/input/Input";
 import Button from "./atoms/button/Button";
 
 function Items({ roomId }: { roomId: number }) {
-  const [items, setItems] = useState(Array<Item>);
+  const [items, setItems] = useState<Item[]>([]);
   const [addItem, setAddItem] = useState(false);
   const [itemName, setItemName] = useState("");
 
@@ -19,6 +19,7 @@ function Items({ roomId }: { roomId: number }) {
   const fetchItems = useCallback(async () => {
     try {
       const response = await axiosPrivate.get(`/${roomId}/items`);
+      console.log("Fetched Items: ", response.data.items);
       setItems(response.data.items);
     } catch (err) {
       if (isAxiosError(err)) {
@@ -40,13 +41,14 @@ function Items({ roomId }: { roomId: number }) {
     }
     const name = itemName;
     try {
-      axiosPrivate.post(`/${roomId}/item`, JSON.stringify({ name }), {
+      await axiosPrivate.post(`/${roomId}/item`, JSON.stringify({ name }), {
         headers: {
           "Content-Type": "application/json"
         },
         withCredentials: true
       });
       setItemName("");
+      await fetchItems();
     } catch (err) {
       if (isAxiosError(err)) {
         if (!err.response) {
@@ -54,12 +56,14 @@ function Items({ roomId }: { roomId: number }) {
         }
       }
     }
-    await fetchItems();
   };
 
   const deleteItem = async (itemId: number) => {
     try {
       await axiosPrivate.delete(`/item/${itemId}`);
+      setItems((prevItems) =>
+        prevItems.filter((item) => item.item_id !== itemId)
+      );
     } catch (err) {
       if (isAxiosError(err)) {
         if (!err.response) {
@@ -67,7 +71,6 @@ function Items({ roomId }: { roomId: number }) {
         }
       }
     }
-    await fetchItems();
   };
 
   const handleShowItemClick = () => {
@@ -115,6 +118,7 @@ function Items({ roomId }: { roomId: number }) {
         <ul className="flex flex-col gap-1">
           {items.map((item) => (
             <ItemCard
+              key={item.item_id}
               item={item}
               deleteItem={deleteItem}
               fetchItems={fetchItems}

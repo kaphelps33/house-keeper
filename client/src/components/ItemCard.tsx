@@ -27,7 +27,6 @@ function ItemCard({
     setUpdating(true);
     try {
       await axiosPrivate.patch(`/item/${itemId}`, { stock, direction });
-      await fetchItems();
     } catch (err) {
       if (isAxiosError(err)) {
         if (!err.response) {
@@ -37,6 +36,7 @@ function ItemCard({
     } finally {
       setUpdating(false);
     }
+    await fetchItems();
   };
 
   return (
