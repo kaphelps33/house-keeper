@@ -4,72 +4,47 @@ import useAxiosPrivate from "../hooks/useAxiosPrivate";
 import { isAxiosError } from "axios";
 import Items from "./Items";
 import Button from "./atoms/button/Button";
-import Label from "./atoms/label/Label";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
-
-interface Room {
-  room_id: number;
-  name: string;
-}
+import { faTrash } from "@fortawesome/free-solid-svg-icons";
+import type { Room } from "../types/Room";
 
 const ROOM_NAME_REGEX = /^[a-zA-Z0-9_]+( [a-zA-Z0-9_]+)*$/;
 
 function RoomColumn({
   room,
-  fetchRooms
+  deleteRoom,
+  updateRoom
 }: {
   room: Room;
-  fetchRooms: () => Promise<void>;
+  deleteRoom: (roomId: number) => Promise<void>;
+  updateRoom: (roomId: number, name: string) => void;
 }) {
   const [editing, isEditing] = useState(false);
   const [roomName, setRoomName] = useState("");
 
   const axiosPrivate = useAxiosPrivate();
 
-  const changeRoomName = (roomId: number, roomName: string) => {
-    const validName = ROOM_NAME_REGEX.test(roomName);
+  const changeRoomName = async (roomId: number, roomName: string) => {
+    const trimmedName = roomName.trim();
 
-    if (!validName) {
+    if (!ROOM_NAME_REGEX.test(trimmedName)) {
       alert("Room name can only contain letters and spaces!");
       return;
     }
     try {
-      axiosPrivate.patch(`/room/${roomId}`, JSON.stringify({ roomName }));
-      fetchRooms();
+      await axiosPrivate.patch(`/room/${roomId}`, { roomName: trimmedName });
+      updateRoom(roomId, trimmedName);
+      setRoomName("");
+      isEditing(false);
     } catch (err) {
       if (isAxiosError(err)) {
         if (!err.response) {
           console.error("No server response");
         } else if (err.response.status === 409) {
           alert(
-            `You already have a room called ${roomName} in your home! Please choose another name!`
+            `You already have a room called ${trimmedName} in your home! Please choose another name!`
           );
           return;
-        }
-      }
-    } finally {
-      setRoomName("");
-      isEditing(false);
-    }
-  };
-
-  const deleteRoom = async (roomId: number) => {
-    const confirm = window.confirm(
-      `WARNING! YOU ARE ABOUT TO DELETE A ROOM!\n
-      Deleting a room will remove ALL items associated with that room!\n
-      This CANNOT be undone once you confirm! Are you sure you would like to delete?`
-    );
-
-    if (confirm) {
-      try {
-        await axiosPrivate.delete(`/room/${roomId}`);
-        fetchRooms();
-      } catch (err) {
-        if (isAxiosError(err)) {
-          if (!err.response) {
-            console.error("No server response");
-          }
         }
       }
     }
@@ -93,9 +68,6 @@ function RoomColumn({
             value={roomName}
             onChange={(event) => {
               setRoomName(event.target.value);
-            }}
-            onBlur={() => {
-              isEditing(false);
             }}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
