@@ -101,7 +101,16 @@ app.delete("/room/:id", verifyJWT, (req: Request, res: Response) => {
   const roomId = parseInt(id, 10);
 
   database.prepare("DELETE FROM Item WHERE room_id = ?;").run(roomId);
-  database.prepare("DELETE FROM Room WHERE room_id = ?;").run(roomId);
+
+  const result = database
+    .prepare("DELETE FROM Room WHERE room_id = ?;")
+    .run(roomId);
+
+  if (result.changes === 0) {
+    return res.status(404).json({ error: "room not found" });
+  }
+
+  return res.sendStatus(204);
 });
 
 app.patch("/room/:id", verifyJWT, (req: Request, res: Response) => {
