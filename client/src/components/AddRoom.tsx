@@ -10,15 +10,22 @@ function AddRoom({ fetchRooms }: { fetchRooms: () => Promise<void> }) {
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!roomName) {
+
+    const trimmedName = roomName.trim();
+
+    if (!trimmedName) {
       alert("You must add a room name!");
       return;
     }
 
     try {
-      await axiosPrivate.post("/room", JSON.stringify({ roomName }), {
-        headers: { "Content-Type": "application/json" }
-      });
+      await axiosPrivate.post(
+        "/room",
+        { roomName: trimmedName },
+        {
+          headers: { "Content-Type": "application/json" }
+        }
+      );
 
       setRoomName("");
       await fetchRooms();
@@ -27,7 +34,7 @@ function AddRoom({ fetchRooms }: { fetchRooms: () => Promise<void> }) {
         if (!err.response) {
           console.error("Could not connect to server");
         } else if (err.response.status === 409) {
-          alert(`A room with the name ${roomName} already exists!`);
+          alert(`A room with the name ${trimmedName} already exists!`);
         }
       }
     }

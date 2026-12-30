@@ -41,6 +41,14 @@ function Rooms() {
     }
   };
 
+  const addRoom = async (roomName: string) => {
+    const response = await axiosPrivate.post("/room", { roomName });
+
+    const newRoom = response.data.room;
+
+    setRooms((prevRooms) => [...prevRooms, newRoom]);
+  };
+
   const updateRoom = (roomId: number, name: string) => {
     setRooms((prevRooms) =>
       prevRooms.map((room) =>

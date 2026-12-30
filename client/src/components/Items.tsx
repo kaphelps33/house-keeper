@@ -6,6 +6,8 @@ import type { Item } from "../types/Item";
 import Label from "./atoms/label/Label";
 import Input from "./atoms/input/Input";
 import Button from "./atoms/button/Button";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBoxOpen } from "@fortawesome/free-solid-svg-icons";
 
 function Items({ roomId }: { roomId: number }) {
   const [items, setItems] = useState<Item[]>([]);
@@ -113,7 +115,12 @@ function Items({ roomId }: { roomId: number }) {
       )}
 
       {items.length === 0 ? (
-        <p>No items in this room!</p>
+        <div className="text-center">
+          <span>
+            <FontAwesomeIcon icon={faBoxOpen} />
+          </span>
+          <p className="text-sm text-gray-500">No items in this room!</p>
+        </div>
       ) : (
         <ul className="flex flex-col gap-1">
           {items.map((item) => (
